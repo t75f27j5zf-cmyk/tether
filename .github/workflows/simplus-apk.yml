@@ -1,0 +1,25 @@
+name: SIMPlus test APK
+on:
+  push:
+    branches: [main, simplus-probe]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew --console=plain :app:assembleRelease
+        working-directory: android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: simplus-test-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
